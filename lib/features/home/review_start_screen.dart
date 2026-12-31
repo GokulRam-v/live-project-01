@@ -1,3 +1,4 @@
+// Converted from Payment pages/19_review_start_charging.html
 import 'package:material_ui/material_ui.dart';
 
 import '../../routes.dart';
@@ -22,103 +23,66 @@ class ReviewStartScreen extends StatelessWidget {
           children: [
             EvHeader(
               title: 'Review & Start',
-              subtitle: 'Confirm session details',
+              subtitle: 'Confirm session details before starting',
               onBack: () => Navigator.of(context).pop(),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Vehicle & Connection Ready Banner
-                  EvCard(
-                    backgroundColor: EvColors.primaryContainer,
-                    borderColor: EvColors.primary.withValues(alpha: 0.25),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  // ── Vehicle & Connection Ready Banner ───────────────────
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: EvColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(EvRadii.lg),
+                    ),
+                    child: Row(
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: EvColors.surfaceContainer,
-                                borderRadius: BorderRadius.circular(
-                                  EvRadii.full,
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: EvColors.surfaceContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.ev_station,
+                            size: 22,
+                            color: EvColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                vehicle.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: EvTextStyles.titleMd.copyWith(
+                                  color: EvColors.onPrimaryContainer,
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.lock_outline,
-                                    size: 13,
-                                    color: EvColors.primary,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    'Connector Locked · Ready to Charge',
-                                    style: EvTextStyles.labelSm.copyWith(
-                                      color: EvColors.onPrimaryContainer,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                'Connector Locked · Ready to Charge',
+                                style: EvTextStyles.bodySm.copyWith(
+                                  color: EvColors.onPrimaryContainer,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: EvColors.surfaceContainer,
-                                borderRadius: BorderRadius.circular(EvRadii.md),
-                              ),
-                              child: Icon(
-                                vehicle.category.icon,
-                                size: 24,
-                                color: EvColors.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    vehicle.displayName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: EvTextStyles.titleMd.copyWith(
-                                      color: EvColors.onPrimaryContainer,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${vehicle.category.label} · ${vehicle.rangeKm} km · ${vehicle.currentSoc}% SoC',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: EvTextStyles.bodySm.copyWith(
-                                      color: EvColors.darkGreen,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 14),
 
-                  // Station & Connector Summary
+                  // ── Station & Connector Summary ─────────────────────────
                   EvCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,65 +100,39 @@ class ReviewStartScreen extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: EvTextStyles.titleMd,
                                   ),
-                                  const SizedBox(height: 2),
                                   Text(
-                                    station.address,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    '${conn.label.split(' – ').first} · ${conn.type} (${conn.maxPowerKw} kW ${conn.currentType})',
                                     style: EvTextStyles.bodySm,
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const EvStatusBadge(
-                              label: 'Bay 02',
+                            EvStatusBadge(
+                              label: '₹${conn.tariffPerKwh.toInt()}/kWh',
                               backgroundColor: EvColors.surfaceContainerLow,
                               foregroundColor: EvColors.onSurface,
                             ),
                           ],
                         ),
                         const Divider(
-                          height: 22,
+                          height: 20,
                           color: EvColors.outlineVariant,
                         ),
                         Row(
                           children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: EvColors.primaryContainer,
-                                borderRadius: BorderRadius.circular(EvRadii.md),
-                              ),
-                              child: const Icon(
-                                Icons.ev_station,
-                                size: 20,
-                                color: EvColors.primary,
-                              ),
+                            const Icon(
+                              Icons.location_on,
+                              size: 18,
+                              color: EvColors.primary,
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 6),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    conn.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: EvTextStyles.titleMd,
-                                  ),
-                                  Text(
-                                    'Up to ${conn.maxPowerKw} kW ${conn.currentType}',
-                                    style: EvTextStyles.bodySm,
-                                  ),
-                                ],
+                              child: Text(
+                                '${station.address} · Bay 02',
+                                style: EvTextStyles.bodySm,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            EvStatusBadge(
-                              label: '₹${conn.tariffPerKwh.toInt()}/kWh',
-                              backgroundColor: EvColors.primaryContainer,
-                              foregroundColor: EvColors.onPrimaryContainer,
                             ),
                           ],
                         ),
@@ -203,7 +141,7 @@ class ReviewStartScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  // Session Summary
+                  // ── Session Summary ─────────────────────────────────────
                   EvCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,22 +196,31 @@ class ReviewStartScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  // Safety Note
-                  EvCard(
-                    backgroundColor: EvColors.surfaceContainerLow,
+                  // ── Auto-cut Safety Note ────────────────────────────────
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: EvColors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(EvRadii.lg),
+                      border: Border.all(color: EvColors.outlineVariant),
+                    ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Icon(
                           Icons.verified_user,
-                          size: 22,
+                          size: 20,
                           color: EvColors.primary,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Auto-cut safety enabled. Charging stops automatically once your target is reached.',
+                            'Auto-stops when your target is reached. You can stop charging anytime.',
                             style: EvTextStyles.bodySm.copyWith(
-                              color: EvColors.onSurfaceVariant,
+                              color: EvColors.onSurface,
                             ),
                           ),
                         ),
@@ -287,7 +234,7 @@ class ReviewStartScreen extends StatelessWidget {
               child: EvPrimaryButton(
                 label: 'Start Charging Session',
                 icon: Icons.bolt,
-                onPressed: () => context.push(EvRoutes.liveCharging),
+                onPressed: () => context.push(EvRoutes.paymentPreAuth),
               ),
             ),
           ],

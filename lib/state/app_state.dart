@@ -277,7 +277,10 @@ class EvAppState extends ChangeNotifier {
   double _targetKwh = 25;
   int _targetMinutes = 30;
   int _targetSoc = 80;
-  final String _selectedPaymentMethod = 'EV Charger Wallet';
+  String _selectedPaymentMethod = 'EV Charger Wallet';
+  String _selectedUpiApp = 'GPay';
+  String _upiId = '';
+  bool _sessionActive = false;
 
   // Last completed receipt
   ChargingReceipt _lastReceipt = const ChargingReceipt(
@@ -458,6 +461,10 @@ class EvAppState extends ChangeNotifier {
   int get targetMinutes => _targetMinutes;
   int get targetSoc => _targetSoc;
   String get selectedPaymentMethod => _selectedPaymentMethod;
+  String get selectedUpiApp => _selectedUpiApp;
+  String get upiId => _upiId;
+  bool get upiVerified => _upiId.contains('@');
+  bool get isSessionActive => _sessionActive;
   ChargingReceipt get lastReceipt => _lastReceipt;
 
   String get targetLabel {
@@ -670,6 +677,22 @@ class EvAppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void startSession() {
+    _sessionActive = true;
+    notifyListeners();
+  }
+
+  void selectUpiApp(String app) {
+    _selectedUpiApp = app;
+    _selectedPaymentMethod = 'UPI · $app';
+    notifyListeners();
+  }
+
+  void setUpiId(String id) {
+    _upiId = id.trim();
+    notifyListeners();
+  }
+
   void setChargingMode(ChargingMode mode) {
     _chargingMode = mode;
     notifyListeners();
@@ -700,6 +723,7 @@ class EvAppState extends ChangeNotifier {
     required String durationLabel,
     required double finalCost,
   }) {
+    _sessionActive = false;
     final earnedMiles = (finalCost / 10).round().clamp(10, 200);
     _walletBalance = (_walletBalance - finalCost).clamp(0, 999999);
     _milesBalance += earnedMiles;

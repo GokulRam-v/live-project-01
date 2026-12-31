@@ -1,3 +1,4 @@
+// Converted from Payment pages/16_connector_selection.html
 import 'package:material_ui/material_ui.dart';
 
 import '../../routes.dart';
@@ -30,6 +31,7 @@ class ConnectorSelectionScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  // Vehicle match banner
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -89,6 +91,7 @@ class ConnectorSelectionScreen extends StatelessWidget {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // Connector icon
                                 Container(
                                   width: 44,
                                   height: 44,
@@ -136,6 +139,7 @@ class ConnectorSelectionScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
+                                // Status badge
                                 EvStatusBadge(
                                   label: available
                                       ? 'Available'
@@ -149,6 +153,7 @@ class ConnectorSelectionScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            // "Compatible / Selected" row for available connectors
                             if (available) ...[
                               const SizedBox(height: 12),
                               Container(

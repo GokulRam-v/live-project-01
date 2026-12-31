@@ -1,3 +1,4 @@
+// Converted from Payment pages/23_charging_completed_receipt.html
 import 'package:material_ui/material_ui.dart';
 
 import '../../routes.dart';
@@ -34,6 +35,8 @@ class _ChargingCompletedScreenState extends State<ChargingCompletedScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     const SizedBox(height: 16),
+
+                    // ── Success header ──────────────────────────────────
                     Center(
                       child: Container(
                         width: 64,
@@ -64,6 +67,8 @@ class _ChargingCompletedScreenState extends State<ChargingCompletedScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
+
+                    // ── Receipt card ────────────────────────────────────
                     EvCard(
                       child: Column(
                         children: [
@@ -127,6 +132,8 @@ class _ChargingCompletedScreenState extends State<ChargingCompletedScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+
+                    // ── Rating card ─────────────────────────────────────
                     EvCard(
                       child: Column(
                         children: [
@@ -156,19 +163,21 @@ class _ChargingCompletedScreenState extends State<ChargingCompletedScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+
+                    // ── Download invoice button ─────────────────────────
                     EvSecondaryButton(
                       label: _invoiceSaved
                           ? 'Tax Invoice Downloaded (PDF)'
                           : 'Download Tax Invoice',
                       icon: Icons.receipt_long,
-                      onPressed: () {
-                        setState(() => _invoiceSaved = true);
-                      },
+                      onPressed: () => setState(() => _invoiceSaved = true),
                     ),
                   ],
                 ),
               ),
             ),
+
+            // ── Back to Home ────────────────────────────────────────────
             EvStickyFooter(
               child: EvPrimaryButton(
                 label: 'Back to Home Map',

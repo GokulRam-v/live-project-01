@@ -14,6 +14,8 @@ abstract final class EvRoutes {
   static const String chargingMode = '/charging-mode';
   static const String chargingTarget = '/charging-target';
   static const String reviewStart = '/review-start';
+  static const String paymentPreAuth = '/payment-pre-auth';
+  static const String paymentPreAuthFailed = '/payment-pre-auth-failed';
   static const String liveCharging = '/live-charging';
   static const String chargingCompleted = '/charging-completed';
   static const String slotBooking = '/slot-booking';

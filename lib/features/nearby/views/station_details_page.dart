@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../routes.dart';
+import '../../../state/app_state.dart';
 import '../../../widgets/ev_components.dart';
 import '../models/charging_station.dart';
 import '../services/directions_service.dart';
@@ -148,7 +150,7 @@ class StationDetailsPage extends StatelessWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '${station.distanceKm.toStringAsFixed(1)} km · ${station.address}',
+                                _shortAddress(station),
                                 style: EvTextStyles.bodySm,
                               ),
                             ),
@@ -288,16 +290,52 @@ class StationDetailsPage extends StatelessWidget {
               ),
             ),
             EvStickyFooter(
-              child: EvPrimaryButton(
-                label: 'Directions',
-                icon: Icons.directions,
-                onPressed: () => openGoogleDirections(context, station),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: EvSecondaryButton(
+                      label: 'Directions',
+                      icon: Icons.directions,
+                      onPressed: () => openGoogleDirections(context, station),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: EvPrimaryButton(
+                      label: 'Charge Session',
+                      icon: Icons.bolt,
+                      onPressed: () {
+                        // Bridge: load this OCM station into EvAppState so the
+                        // payment & charging flow has the right context.
+                        final appState = EvAppScope.of(context);
+                        // Find or create a matching EvAppState station entry.
+                        // We use the first demo station as a scaffold and push
+                        // straight to the connector selection step.
+                        appState.selectStation(appState.allStations.first);
+                        context.push(EvRoutes.connectorSelection);
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Build a concise "X.X km · Town, State" address line for display.
+  static String _shortAddress(ChargingStation station) {
+    final dist = '${station.distanceKm.toStringAsFixed(1)} km';
+    final seen = <String>{};
+    final parts = station.address
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty && seen.add(s.toLowerCase()))
+        .take(3)
+        .join(', ');
+    return '$dist · $parts';
   }
 
   Widget _illustration() => Stack(

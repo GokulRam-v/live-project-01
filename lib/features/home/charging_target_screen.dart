@@ -1,3 +1,4 @@
+// Converted from Payment pages/18_charging_target_cost_estimation.html
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/ev_models.dart';
@@ -29,14 +30,15 @@ class ChargingTargetScreen extends StatelessWidget {
           children: [
             EvHeader(
               title: 'Target & Cost Estimate',
-              subtitle: '${conn.label} · ₹${conn.tariffPerKwh.toInt()}/kWh',
+              subtitle:
+                  '${conn.label.split(' – ').first} · CCS2 · ₹${conn.tariffPerKwh.toInt()}/kWh',
               onBack: () => Navigator.of(context).pop(),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Mode Switcher Tabs
+                  // ── Mode Switcher Tabs ──────────────────────────────────
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -49,7 +51,8 @@ class ChargingTargetScreen extends StatelessWidget {
                         return Expanded(
                           child: GestureDetector(
                             onTap: () => appState.setChargingMode(t.mode),
-                            child: Container(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               decoration: BoxDecoration(
                                 color: selected
@@ -83,11 +86,11 @@ class ChargingTargetScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Target Controls Card
+                  // ── Preset / Target Card ────────────────────────────────
                   EvCard(child: _buildModePanel(appState, mode)),
                   const SizedBox(height: 16),
 
-                  // Estimated Session Summary
+                  // ── Estimated Session Summary ───────────────────────────
                   EvCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,7 +289,8 @@ class _PresetTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(EvRadii.md),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 11),
         alignment: Alignment.center,
         decoration: BoxDecoration(

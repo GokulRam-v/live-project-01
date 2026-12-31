@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../routes.dart';
 import '../../state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/ev_components.dart';
@@ -298,6 +299,13 @@ class StationDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+            EvStickyFooter(
+              child: EvPrimaryButton(
+                label: 'Charge Session',
+                icon: Icons.bolt,
+                onPressed: () => context.push(EvRoutes.connectorSelection),
               ),
             ),
           ],

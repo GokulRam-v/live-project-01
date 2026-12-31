@@ -6,6 +6,8 @@ import '../firebase/firebase_options.dart';
 import '../../routes.dart';
 import '../../features/home/help_support_screen.dart';
 import '../../features/home/home_shell.dart';
+import '../../features/home/payment_pre_auth_failed_screen.dart';
+import '../../features/home/payment_pre_auth_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/home/more_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
@@ -14,6 +16,12 @@ import '../../features/profile/profile_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/settings/privacy_policy_screen.dart';
 import '../../features/auth/splash_screen.dart';
+import '../../features/home/charging_completed_screen.dart';
+import '../../features/home/charging_mode_screen.dart';
+import '../../features/home/charging_target_screen.dart';
+import '../../features/home/connector_selection_screen.dart';
+import '../../features/home/live_charging_screen.dart';
+import '../../features/home/review_start_screen.dart';
 import '../../features/home/station_details_screen.dart';
 import '../../features/home/station_filters_screen.dart';
 import '../../features/home/station_list_screen.dart';
@@ -34,6 +42,14 @@ Map<String, WidgetBuilder> buildScreenRoutes() => {
   EvRoutes.stationList: (_) => const StationListScreen(),
   EvRoutes.stationFilters: (_) => const StationFiltersScreen(),
   EvRoutes.stationDetails: (_) => const StationDetailsScreen(),
+  EvRoutes.connectorSelection: (_) => const ConnectorSelectionScreen(),
+  EvRoutes.chargingMode: (_) => const ChargingModeScreen(),
+  EvRoutes.chargingTarget: (_) => const ChargingTargetScreen(),
+  EvRoutes.reviewStart: (_) => const ReviewStartScreen(),
+  EvRoutes.paymentPreAuth: (_) => const PaymentPreAuthScreen(),
+  EvRoutes.paymentPreAuthFailed: (_) => const PaymentPreAuthFailedScreen(),
+  EvRoutes.liveCharging: (_) => const LiveChargingScreen(),
+  EvRoutes.chargingCompleted: (_) => const ChargingCompletedScreen(),
   EvRoutes.tripPlanner: (_) => const TripPlannerScreen(),
   EvRoutes.tripResults: (_) => const TripResultsScreen(),
   EvRoutes.voiceAssistant: (_) => const VoiceAssistantScreen(),
@@ -55,12 +71,6 @@ GoRouter createRouter(
     observers: observers,
     redirect: (context, state) {
       const removedRoutes = {
-        EvRoutes.connectorSelection,
-        EvRoutes.chargingMode,
-        EvRoutes.chargingTarget,
-        EvRoutes.reviewStart,
-        EvRoutes.liveCharging,
-        EvRoutes.chargingCompleted,
         EvRoutes.slotBooking,
         EvRoutes.slotBookingUnavailable,
         EvRoutes.myBookings,

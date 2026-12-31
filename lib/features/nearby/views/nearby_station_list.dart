@@ -94,18 +94,22 @@ class _NearbyStationListState extends State<NearbyStationList> {
                     ..sort((a, b) {
                       // The bundled India dataset has placeholder zero
                       // distances until a device location is available.
-                      final aDistance = origin == null &&
+                      final aDistance =
+                          origin == null &&
                               a.provider == 'India charging station dataset'
                           ? double.infinity
                           : a.distanceKm;
-                      final bDistance = origin == null &&
+                      final bDistance =
+                          origin == null &&
                               b.provider == 'India charging station dataset'
                           ? double.infinity
                           : b.distanceKm;
                       final byDistance = aDistance.compareTo(bDistance);
                       return byDistance != 0
                           ? byDistance
-                          : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+                          : a.name.toLowerCase().compareTo(
+                              b.name.toLowerCase(),
+                            );
                     });
               if (stations.isEmpty &&
                   (widget.model.loading || widget.model.loadingIndiaStations)) {
@@ -142,9 +146,9 @@ class _NearbyStationListState extends State<NearbyStationList> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: EvCard(
                       padding: const EdgeInsets.all(16),
-                      onTap: () => Navigator.of(context).push(
-                        stationDetailsRoute(station, widget.model),
-                      ),
+                      onTap: () =>
+                          Navigator.of(context)
+                              .push(stationDetailsRoute(station, widget.model)),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -184,7 +188,7 @@ class _NearbyStationListState extends State<NearbyStationList> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  station.address,
+                                  _shortAddress(station.address),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: EvTextStyles.bodySm,
@@ -235,6 +239,18 @@ class _NearbyStationListState extends State<NearbyStationList> {
       ],
     ),
   );
+}
+
+/// Return a short display address (up to 3 unique non-empty parts).
+String _shortAddress(String address) {
+  final seen = <String>{};
+  final parts = address
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty && seen.add(s.toLowerCase()))
+      .take(3)
+      .join(', ');
+  return parts.isEmpty ? address : parts;
 }
 
 class _StationTag extends StatelessWidget {

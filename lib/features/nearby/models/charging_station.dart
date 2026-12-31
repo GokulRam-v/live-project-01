@@ -77,6 +77,76 @@ class ChargingStation {
     return text == null || text.isEmpty ? null : text;
   }
 
+  /// Clean a raw OCM address string by:
+  /// 1. Splitting on commas
+  /// 2. For each segment: if it has "Key=Value", keep only the value
+  /// 3. Title-case ALL-CAPS values, strip empty/duplicate segments
+  static String _cleanOcmAddress(String raw) {
+    final seen = <String>{};
+    final parts = <String>[];
+    for (final segment in raw.split(',')) {
+      final s = segment.trim();
+      if (s.isEmpty) continue;
+      String cleaned;
+      if (s.contains('=')) {
+        // "City=ALANKULAM" or "State=Tamil Nadu" → keep value only
+        final eqIdx = s.indexOf('=');
+        cleaned = s.substring(eqIdx + 1).trim();
+      } else {
+        cleaned = s;
+      }
+      if (cleaned.isEmpty) continue;
+      // Title-case ALL-CAPS words
+      cleaned = cleaned.splitMapJoin(
+        RegExp(r'[A-Z]{2,}'),
+        onMatch: (m) {
+          final w = m.group(0)!;
+          return w[0] + w.substring(1).toLowerCase();
+        },
+        onNonMatch: (n) => n,
+      );
+      // Deduplicate case-insensitively
+      if (seen.add(cleaned.toLowerCase())) {
+        parts.add(cleaned);
+      }
+    }
+    return parts.join(', ');
+  }
+
+  /// Shorten a name that is actually a raw address string (> 60 chars).
+  static String _cleanName(String raw) {
+    // First clean any Key=Value fragments from the name itself
+    final cleaned = _cleanOcmAddress(raw);
+    if (cleaned.length <= 60) return cleaned;
+    // Use only the first comma segment
+    final first = cleaned.split(',').first.trim();
+    return first.isNotEmpty ? first : '${cleaned.substring(0, 57)}…';
+  }
+
+  /// Map verbose OCM connector type titles to short standard labels.
+  static String _normaliseConnectorType(String raw) {
+    final lower = raw.toLowerCase();
+    if (lower.contains('ccs') && lower.contains('type 2')) return 'CCS2';
+    if (lower.contains('ccs') && lower.contains('type 1')) return 'CCS1';
+    if (lower.contains('ccs')) return 'CCS2';
+    if (lower.contains('chademo')) return 'CHAdeMO';
+    if (lower.contains('type 2') ||
+        lower.contains('type-2') ||
+        lower.contains('mennekes')) {
+      return 'Type 2 AC';
+    }
+    if (lower.contains('type 1') || lower.contains('j1772')) return 'Type 1 AC';
+    if (lower.contains('gb/t') || lower.contains('gbt')) return 'GB/T';
+    if (lower.contains('tesla')) return 'Tesla';
+    if (lower.contains('3-pin') ||
+        lower.contains('schuko') ||
+        lower.contains('bs1363')) {
+      return 'Domestic';
+    }
+    // Trim to 20 chars for anything else
+    return raw.length > 20 ? '${raw.substring(0, 18)}…' : raw;
+  }
+
   static double? _number(Object? value) => value is num
       ? value.toDouble()
       : double.tryParse(value?.toString() ?? '');
@@ -108,7 +178,9 @@ class ChargingStation {
     var hasCount = false;
     double? maxPower;
     for (final connection in connections) {
-      final type = _text(_map(connection['ConnectionType'])['Title']);
+      final rawType = _text(_map(connection['ConnectionType'])['Title']);
+      // Normalise verbose OCM connector titles to short labels
+      final type = rawType == null ? null : _normaliseConnectorType(rawType);
       final level = _text(_map(connection['Level'])['Title']);
       if (type != null) types.add(type);
       if (level != null) levels.add(level);
@@ -125,7 +197,11 @@ class ChargingStation {
         hasCount = true;
       }
     }
-    final parts = [
+    // Build a clean address from OCM fields — each field may contain
+    // "Key=Value, Key=Value" fragments from the India dataset.
+    final addressParts = <String>[];
+    final addressSeen = <String>{};
+    final rawFields = [
       for (final key in [
         'AddressLine1',
         'AddressLine2',
@@ -136,6 +212,15 @@ class ChargingStation {
         ?_text(address[key]),
       ?_text(_map(address['Country'])['Title']),
     ];
+    for (final field in rawFields) {
+      final cleaned = _cleanOcmAddress(field);
+      for (final part in cleaned.split(', ')) {
+        final p = part.trim();
+        if (p.isNotEmpty && addressSeen.add(p.toLowerCase())) {
+          addressParts.add(p);
+        }
+      }
+    }
     String? imageUrl;
     final media = json['MediaItems'];
     if (media is List) {
@@ -152,8 +237,10 @@ class ChargingStation {
     }
     return ChargingStation(
       id: id,
-      name: _text(address['Title']) ?? 'Charging station',
-      address: parts.isEmpty ? 'Address unavailable' : parts.join(', '),
+      name: _cleanName(_text(address['Title']) ?? 'Charging station'),
+      address: addressParts.isEmpty
+          ? 'Address unavailable'
+          : addressParts.join(', '),
       operatorName:
           _text(_map(json['OperatorInfo'])['Title']) ?? 'Unknown operator',
       latitude: lat,

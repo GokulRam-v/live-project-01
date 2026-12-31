@@ -450,10 +450,12 @@ class EvBottomNavBar extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.sessionActive = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool sessionActive;
 
   @override
   Widget build(BuildContext context) {
@@ -462,15 +464,37 @@ class EvBottomNavBar extends StatelessWidget {
         : const Duration(milliseconds: 220);
     final compact = MediaQuery.sizeOf(context).width < 360;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    const items = [
-      (icon: Icons.home_outlined, activeIcon: Icons.home, label: 'Home'),
+    final items = [
+      (
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home,
+        label: 'Home',
+        badge: false,
+      ),
       (
         icon: Icons.ev_station_outlined,
         activeIcon: Icons.ev_station,
         label: 'Stations',
+        badge: false,
       ),
-      (icon: Icons.route_outlined, activeIcon: Icons.route, label: 'Trips'),
-      (icon: Icons.person_outline, activeIcon: Icons.person, label: 'More'),
+      (
+        icon: Icons.route_outlined,
+        activeIcon: Icons.route,
+        label: 'Trips',
+        badge: false,
+      ),
+      (
+        icon: Icons.person_outline,
+        activeIcon: Icons.person,
+        label: 'More',
+        badge: false,
+      ),
+      (
+        icon: Icons.bolt_outlined,
+        activeIcon: Icons.bolt,
+        label: 'Live',
+        badge: sessionActive,
+      ),
     ];
 
     return Container(
@@ -492,111 +516,144 @@ class EvBottomNavBar extends StatelessWidget {
                 6,
               ),
               child: Row(
-            children: List.generate(items.length * 2 - 1, (position) {
-              if (position.isOdd) {
-                return Container(
-                  width: 1,
-                  height: 28,
-                  margin: EdgeInsets.symmetric(horizontal: compact ? 1 : 3),
-                  color: EvColors.outlineVariant.withValues(alpha: 0.7),
-                );
-              }
-              final i = position ~/ 2;
-              final selected = i == currentIndex;
-              final item = items[i];
-              final color = selected
-                  ? EvColors.onPrimaryContainer
-                  : EvColors.secondaryText;
-              return Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: selected,
-                  label: '${item.label} tab',
-                  child: Tooltip(
-                    message: item.label,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => onTap(i),
-                        borderRadius: BorderRadius.circular(EvRadii.lg),
-                        child: Padding(
-                          padding: const EdgeInsets.all(2),
-                          child: AnimatedContainer(
-                            duration: animationDuration,
-                            curve: Curves.easeOutCubic,
-                            constraints: BoxConstraints(
-                              minHeight: compact ? 50 : 56,
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: compact ? 2 : 5,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? EvColors.primaryContainer
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(EvRadii.lg),
-                              border: selected
-                                  ? Border.all(
-                                      color: EvColors.primary.withValues(
-                                        alpha: 0.12,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AnimatedScale(
-                                  scale: selected ? 1.08 : 1,
-                                  duration: animationDuration,
-                                  curve: Curves.easeOutBack,
-                                  child: AnimatedSwitcher(
-                                    duration: animationDuration,
-                                    switchInCurve: Curves.easeOutBack,
-                                    transitionBuilder: (child, animation) =>
-                                        FadeTransition(
-                                          opacity: animation,
-                                          child: ScaleTransition(
-                                            scale: animation,
-                                            child: child,
+                children: List.generate(items.length * 2 - 1, (position) {
+                  if (position.isOdd) {
+                    return Container(
+                      width: 1,
+                      height: 28,
+                      margin: EdgeInsets.symmetric(horizontal: compact ? 1 : 3),
+                      color: EvColors.outlineVariant.withValues(alpha: 0.7),
+                    );
+                  }
+                  final i = position ~/ 2;
+                  final selected = i == currentIndex;
+                  final item = items[i];
+                  final isLive = i == 4;
+                  final liveActive = item.badge;
+                  final color = selected
+                      ? (isLive
+                            ? EvColors.brandGreen
+                            : EvColors.onPrimaryContainer)
+                      : (liveActive
+                            ? EvColors.brandGreen
+                            : EvColors.secondaryText);
+                  return Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: selected,
+                      label: '${item.label} tab',
+                      child: Tooltip(
+                        message: item.label,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => onTap(i),
+                            borderRadius: BorderRadius.circular(EvRadii.lg),
+                            child: Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: AnimatedContainer(
+                                duration: animationDuration,
+                                curve: Curves.easeOutCubic,
+                                constraints: BoxConstraints(
+                                  minHeight: compact ? 50 : 56,
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: compact ? 2 : 5,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? (isLive
+                                            ? EvColors.lightGreen
+                                            : EvColors.primaryContainer)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    EvRadii.lg,
+                                  ),
+                                  border: selected
+                                      ? Border.all(
+                                          color:
+                                              (isLive
+                                                      ? EvColors.brandGreen
+                                                      : EvColors.primary)
+                                                  .withValues(alpha: 0.18),
+                                        )
+                                      : null,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AnimatedScale(
+                                      scale: selected ? 1.08 : 1,
+                                      duration: animationDuration,
+                                      curve: Curves.easeOutBack,
+                                      child: Stack(
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          AnimatedSwitcher(
+                                            duration: animationDuration,
+                                            switchInCurve: Curves.easeOutBack,
+                                            transitionBuilder:
+                                                (child, animation) =>
+                                                    FadeTransition(
+                                                      opacity: animation,
+                                                      child: ScaleTransition(
+                                                        scale: animation,
+                                                        child: child,
+                                                      ),
+                                                    ),
+                                            child: Icon(
+                                              selected
+                                                  ? item.activeIcon
+                                                  : item.icon,
+                                              key: ValueKey(selected),
+                                              size: compact ? 20 : 22,
+                                              color: color,
+                                            ),
                                           ),
-                                        ),
-                                    child: Icon(
-                                      selected ? item.activeIcon : item.icon,
-                                      key: ValueKey(selected),
-                                      size: compact ? 20 : 22,
-                                      color: color,
+                                          if (liveActive && !selected)
+                                            Positioned(
+                                              top: -2,
+                                              right: -4,
+                                              child: Container(
+                                                width: 8,
+                                                height: 8,
+                                                decoration: const BoxDecoration(
+                                                  color: EvColors.brandGreen,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 3),
+                                    AnimatedDefaultTextStyle(
+                                      duration: animationDuration,
+                                      curve: Curves.easeOutCubic,
+                                      style: EvTextStyles.labelSm.copyWith(
+                                        fontSize: compact ? 11 : 12,
+                                        color: color,
+                                        fontWeight: selected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                      ),
+                                      child: Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 3),
-                                AnimatedDefaultTextStyle(
-                                  duration: animationDuration,
-                                  curve: Curves.easeOutCubic,
-                                  style: EvTextStyles.labelSm.copyWith(
-                                    fontSize: compact ? 11 : 12,
-                                    color: color,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                  ),
-                                  child: Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                  );
+                }),
               ),
             ),
           ),

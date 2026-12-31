@@ -1,3 +1,4 @@
+// Converted from Payment pages/17_charging_mode_selection.html
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/ev_models.dart';
@@ -23,7 +24,7 @@ class ChargingModeScreen extends StatelessWidget {
             EvHeader(
               title: 'Charging Mode',
               subtitle:
-                  '${conn.label} · ${conn.maxPowerKw} kW ${conn.currentType}',
+                  '${conn.label.split(' – ').first} · ${conn.maxPowerKw} kW ${conn.currentType}',
               onBack: () => Navigator.of(context).pop(),
             ),
             Expanded(
@@ -46,6 +47,7 @@ class ChargingModeScreen extends StatelessWidget {
                         onTap: () => appState.setChargingMode(mode),
                         child: Row(
                           children: [
+                            // Mode icon box
                             Container(
                               width: 44,
                               height: 44,

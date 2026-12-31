@@ -1,3 +1,4 @@
+// Converted from Payment pages/22_live_charging_session.html
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -90,6 +91,7 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
       body: EvMobileFrame(
         child: Column(
           children: [
+            // ── Live Session Header ───────────────────────────────────────
             Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
               decoration: const BoxDecoration(
@@ -145,6 +147,8 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
                 ),
               ),
             ),
+
+            // ── Scrollable content ────────────────────────────────────────
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
@@ -155,6 +159,7 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
                 ),
                 child: Column(
                   children: [
+                    // Circular charging ring
                     SizedBox(
                       width: 224,
                       height: 224,
@@ -195,6 +200,8 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
                       ),
                     ),
                     const SizedBox(height: 24),
+
+                    // Telemetry metrics
                     Row(
                       children: [
                         Expanded(
@@ -221,6 +228,8 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
                       ],
                     ),
                     const SizedBox(height: 20),
+
+                    // Connector / vehicle detail card
                     EvCard(
                       child: Column(
                         children: [
@@ -243,6 +252,7 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
                         ],
                       ),
                     ),
+
                     if (widget.embeddedInShell) ...[
                       const SizedBox(height: 16),
                       EvPrimaryButton(
@@ -257,6 +267,7 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
                 ),
               ),
             ),
+
             if (!widget.embeddedInShell)
               EvStickyFooter(
                 child: EvPrimaryButton(
@@ -274,6 +285,7 @@ class _LiveChargingScreenState extends State<LiveChargingScreen>
   }
 }
 
+// ── Circular ring painter ─────────────────────────────────────────────────────
 class _ChargingRingPainter extends CustomPainter {
   const _ChargingRingPainter({required this.progress});
   final double progress;
@@ -310,6 +322,7 @@ class _ChargingRingPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
+// ── Shared small widgets ──────────────────────────────────────────────────────
 class _LiveMetricCard extends StatelessWidget {
   const _LiveMetricCard({
     required this.label,
