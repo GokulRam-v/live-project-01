@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function image() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+    match /profiles/{uid}/{file} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && image();
+    }
+    match /applications/{uid}/{file} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && image();
+    }
+  }
+}

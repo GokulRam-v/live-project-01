@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "128213974319",
+    "project_id": "base-38316",
+    "storage_bucket": "base-38316.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:128213974319:android:97cc72bb14c35b90b2b5da",
+        "android_client_info": {
+          "package_name": "ev.app.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcN9Kkh9_SRokFO0ilebnUL71zLETyUuw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:128213974319:android:0f38741a41579c7ab2b5da",
+        "android_client_info": {
+          "package_name": "nexoragen.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcN9Kkh9_SRokFO0ilebnUL71zLETyUuw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
